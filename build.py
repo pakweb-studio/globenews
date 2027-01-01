@@ -105,32 +105,43 @@ body.dark{background:#0d1220;color:#e8edf7}body.dark .card p,body.dark .lead{col
 body.dark nav{background:#111a30}body.dark .chips button{background:#111a30;color:#e8edf7;border-color:#e8edf7}
 body.dark .source{background:#16223d;color:#e8edf7}body.dark .byline{color:#aebbd2}
 @media(max-width:820px){.tools input{display:none}.date{display:none}}
+.burger{display:none;background:none;border:0;color:#fff;font-size:26px;cursor:pointer;padding:4px 8px}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:26px}
+.foot h4{margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:1px;color:#ffd34d}
+.foot ul{list-style:none;margin:0;padding:0;line-height:2}
+.foot-bottom{border-top:1px solid #2a4470;margin-top:24px;padding-top:16px;font-size:13px;color:#aebbd2;line-height:1.7}
+@media(max-width:820px){.burger{display:block}.foot-grid{grid-template-columns:1fr 1fr}
+nav .nav-in{display:none;flex-direction:column;align-items:flex-start}
+nav.open .nav-in{display:flex}}
 """
 
-def page(title, desc, body, img="/uploads/world-welcomes-2027-fireworks.jpg", path="/"):
+def page(title, desc, body, img="/uploads/world-welcomes-2027-fireworks.jpg", path="/", keywords="world news, breaking news, live news, USA news, UK news, cricket news, Globe News"):
     today = datetime.date.today().strftime("%A, %d %B %Y")
-    nav = "".join(f'<a href="/category/{slugify(c)}/">{c}</a>' for c in CATS)
+    nav = '<a href="/live/" style="color:#ff5b74;font-weight:900">● LIVE</a>' + "".join(f'<a href="/category/{slugify(c)}/">{c}</a>' for c in CATS)
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
+<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><meta name="keywords" content="{html.escape(keywords)}">
 <link rel="canonical" href="{SITE}{path}">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:image" content="{SITE}{img}"><meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%230b1e3a'/><text x='50' y='66' font-size='52' font-family='Arial' font-weight='900' fill='white' text-anchor='middle'>G</text></svg>">
 <style>{CSS}</style></head><body>
-<header class="topbar"><div class="topbar-in"><a class="logo logo-mark" href="/"><span class="globe"></span><span>GLOBE <span>NEWS</span></span></a>
+<header class="topbar"><div class="topbar-in"><button class="burger" id="gn-burger" type="button" aria-label="Menu">☰</button><a class="logo logo-mark" href="/"><span class="globe"></span><span>GLOBE <span>NEWS</span></span></a>
 <div class="tag">The world, in clear English — updated every hour</div>
 <div class="tools"><input id="gn-search" type="search" placeholder="Search news…" aria-label="Search news">
 <button id="gn-dark" type="button">Dark</button></div>
 <div class="date"><span class="live">LIVE</span><br>{today}</div></div></header>
 <div class="ticker"><div class="ticker-in" id="gn-ticker">GLOBE NEWS LIVE — verified world news, updated every hour</div></div>
-<nav><div class="nav-in"><a href="/">Home</a>{nav}</div></nav>
+<nav id="gn-nav"><div class="nav-in"><a href="/">Home</a>{nav}</div></nav>
 <main class="wrap">{body}</main>
-<footer><div class="foot"><div class="logo" style="font-size:26px">GLOBE <span>NEWS</span></div>
-<p>Independent world news in clear English. Every story is checked against official or major sources before publication.</p>
-<p><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/corrections/">Corrections</a></p>
-<p>© 2027 Globe News</p></div></footer>""" + JS + """</body></html>"""
+<footer><div class="foot"><div class="foot-grid">
+<div><div class="logo logo-mark" style="font-size:26px"><span class="globe"></span><span>GLOBE <span>NEWS</span></span></div>
+<p>Independent world news in clear English, updated every hour. Every story is checked against official or major sources before publication.</p></div>
+<div><h4>Sections</h4><ul><li><a href="/category/world/">World</a></li><li><a href="/category/usa/">USA</a></li><li><a href="/category/uk/">UK</a></li><li><a href="/category/sports/">Sports</a></li></ul></div>
+<div><h4>More</h4><ul><li><a href="/category/business/">Business</a></li><li><a href="/category/technology/">Technology</a></li><li><a href="/category/entertainment/">Entertainment</a></li><li><a href="/category/health/">Health</a></li></ul></div>
+<div><h4>Globe News</h4><ul><li><a href="/about/">About Globe News</a></li><li><a href="/contact/">Contact</a></li><li><a href="/corrections/">Corrections</a></li><li><a href="/privacy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Use</a></li></ul></div>
+</div><div class="foot-bottom">Copyright © 2027 Globe News. All rights reserved. Globe News is not responsible for the content of external sites. <a href="/corrections/">Read about our approach to external linking and corrections</a>.</div></div></footer>""" + JS + """</body></html>"""
 
 JS = """<script>
 (function(){var b=document.getElementById('gn-dark');
@@ -148,6 +159,7 @@ var data={title:btn.dataset.title,text:btn.dataset.title,url:btn.dataset.url};
 if(navigator.share){navigator.share(data).catch(function(){})}
 else if(navigator.clipboard){navigator.clipboard.writeText(data.url).then(function(){btn.textContent='Link copied ✓';setTimeout(function(){btn.textContent='↗ Share'},2000)})}
 }});
+var bg=document.getElementById('gn-burger');if(bg)bg.onclick=function(){document.getElementById('gn-nav').classList.toggle('open')};
 var t=document.getElementById('gn-ticker');var heads=[].slice.call(document.querySelectorAll('.hero-main h1,.side h3')).map(function(e){return e.textContent});
 if(heads.length)t.textContent='LIVE  •  '+heads.join('   •   ');
 })();
@@ -224,7 +236,7 @@ def main():
         d = os.path.join(DIST, "articles", a["slug"]); os.makedirs(d)
         open(os.path.join(d, "index.html"), "w").write(page(
             a.get("seo_title", a["title"]), a.get("seo_description", a["description"]),
-            b, a["image"], f"/articles/{a['slug']}/"))
+            b, a["image"], f"/articles/{a['slug']}/", a.get("keywords","")))
 
     # categories
     for c in CATS:
@@ -239,6 +251,22 @@ def main():
             f"{c} News | Globe News", f"Latest verified {c} news from Globe News, updated every hour.",
             f"<h1>{c}</h1>{inner}", items[0]["image"] if items else hero["image"], f"/category/{slugify(c)}/"))
 
+
+    # live updates page (BBC-style live blog, Globe News own)
+    updates = "".join(
+        f'<div style="border-left:4px solid #e8112d;padding:6px 0 6px 16px;margin:18px 0">'
+        f'<div class="meta"><span class="live">LIVE</span> {a["date"]} • {html.escape(a["category"])}</div>'
+        f'<h3 style="margin:6px 0"><a href="/articles/{a["slug"]}/">{html.escape(a["title"])}</a></h3>'
+        f'<p style="margin:0;color:#46536b">{html.escape(a["description"][:200])}</p></div>' for a in arts)
+    live_body = ('<h1><span class="live">LIVE</span> Globe News Live Updates</h1>'
+                 '<p class="lead">Verified world news as it happens — USA, UK, Europe, cricket and the biggest stories on Earth. '
+                 'This page updates every hour; refresh for the latest.</p>' + updates +
+                 '<script>setTimeout(function(){location.reload()},300000)</script>')
+    d = os.path.join(DIST, "live"); os.makedirs(d)
+    open(os.path.join(d, "index.html"), "w").write(page(
+        "Live News Updates | Globe News", "Globe News live updates: verified breaking world news, USA, UK, Europe and cricket, updated every hour.",
+        live_body, hero["image"], "/live/"))
+
     # static pages
     pages = {
         "about": ("About Globe News", "Globe News is an independent English-language world news website covering the USA, UK, Europe, Asia, the Middle East, business, technology, sport, cricket, entertainment, health and science. We publish in clear, simple English, check every story against official or major sources, and update every hour."),
@@ -252,7 +280,7 @@ def main():
         open(os.path.join(d, "index.html"), "w").write(page(
             f"{t} | Globe News", txt, f"<article class='body'><h1>{t}</h1><p>{txt}</p></article>", path=f"/{slug}/"))
 
-    urls = ["/"] + [f"/articles/{a['slug']}/" for a in arts] + \
+    urls = ["/", "/live/"] + [f"/articles/{a['slug']}/" for a in arts] + \
            [f"/category/{slugify(c)}/" for c in CATS] + [f"/{s}/" for s in pages]
     open(os.path.join(DIST, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
